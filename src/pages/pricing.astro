@@ -1,0 +1,175 @@
+---
+export const prerender = false;
+import { COPY } from '../i18n/bioseeki';
+
+const host = Astro.url.hostname.toLowerCase();
+if (host === 'aiseeki.com' || host === 'www.aiseeki.com') return Astro.redirect('/');
+const en = Astro.url.searchParams.get('lang') === 'en';
+const { pricing, links, htmlLang } = COPY[en ? 'en' : 'zh'];
+const home = en ? '/en' : '/';
+const zhUrl = 'https://bioseeki.com/pricing';
+const enUrl = zhUrl + '?lang=en';
+Astro.response.headers.set('Content-Language', htmlLang);
+
+const t = en ? {
+  title: 'Plans and pricing',
+  description: 'Your phone and computer share one credit balance on the same BioSeeki account. Paid plans are priced monthly in Chinese yuan.',
+  home: 'Back to home', download: 'Download', free: 'Free plan', signup: 'Sign up for free',
+  freeDetails: 'Get 500 credits when you sign up, plus 5 research image generations each month.',
+  plans: 'Monthly plans', month: 'month', credits: 'Monthly credits', images: 'Monthly image generations',
+  advanced: 'Access to advanced reasoning models', search: 'Web search', choose: 'Choose',
+  terms: 'Terms of service', privacy: 'Privacy policy',
+  expiry: 'Unused plan credits expire at the end of the billing period. See the subscription page for details.',
+} : {
+  title: '定价与订阅',
+  description: '使用同一 BioSeeki 账号，手机端和电脑端共用积分。付费套餐以人民币按月计价。',
+  home: '返回首页', download: '下载', free: '免费版', signup: '免费注册',
+  freeDetails: '注册赠送 500 积分，每月可生成 5 张科研图片。',
+  plans: '月度订阅套餐', month: '月', credits: '每月积分', images: '每月科研生图',
+  advanced: '支持深度能力模型', search: '支持联网搜索', choose: '选择',
+  terms: '服务条款', privacy: '隐私政策', expiry: '套餐积分到期失效，具体权益以订阅页为准。',
+};
+---
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title} · BioSeeki</title>
+    <meta name="description" content={t.description} />
+    <meta name="theme-color" content="#f0eee8" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="canonical" href={en ? enUrl : zhUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={zhUrl} />
+  </head>
+  <body>
+    <header class="masthead">
+      <a href={home} aria-label={`BioSeeki · ${t.home}`}>
+        <img src="/product-assets/bioseeki-logo.svg" alt="BioSeeki" width="146" height="35" />
+      </a>
+      <nav aria-label={en ? 'Navigation' : '导航'}>
+        <a href={en ? '/pricing' : '/pricing?lang=en'} lang={en ? 'zh-CN' : 'en'} hreflang={en ? 'zh-CN' : 'en'}>{en ? '中文' : 'EN'}</a>
+        <a class="download" aria-label={`${t.download} BioSeeki`} href={en ? '/download?lang=en' : '/download'}>{t.download}</a>
+      </nav>
+    </header>
+    <main>
+      <h1>{t.title}</h1>
+      <p class="intro">{t.description}</p>
+      <section class="free" aria-labelledby="free-title">
+        <h2 id="free-title">{t.free}</h2>
+        <p>{t.freeDetails}</p>
+        <a href={links.signUp}>{t.signup} <span aria-hidden="true">↗</span></a>
+      </section>
+      <section class="plans" aria-label={t.plans}>
+        {pricing.plans.map(plan => (
+          <article class:list={['plan', { featured: plan.name === 'Pro' }]} aria-labelledby={`plan-${plan.name}`}>
+            <h2 id={`plan-${plan.name}`}>{plan.name}</h2>
+            <p class="use">{plan.sub}</p>
+            <p class="price"><span>¥</span><strong>{plan.price}</strong><small> / {t.month}</small></p>
+            <dl>
+              <div><dt>{t.credits}</dt><dd>{plan.credits}</dd></div>
+              <div><dt>{t.images}</dt><dd>{plan.monthlyImages}{en ? '' : ' 次'}</dd></div>
+            </dl>
+            <ul><li>{t.advanced}</li><li>{t.search}</li></ul>
+            <a class="choose" href={links.plans}>{t.choose} {plan.name}<span aria-hidden="true">↗</span></a>
+          </article>
+        ))}
+      </section>
+      <p class="expiry">{t.expiry}</p>
+    </main>
+    <footer>
+      <a href={home}>← {t.home}</a>
+      <nav aria-label={en ? 'Legal' : '法律信息'}>
+        <a href={en ? '/privacy#english' : '/privacy'}>{t.privacy}</a>
+        <a href={en ? '/terms#english' : '/terms'}>{t.terms}</a>
+      </nav>
+    </footer>
+  </body>
+</html>
+
+<style>
+  @font-face {
+    font-family: 'Medium LL';
+    src: url('/bioseeki-release/fonts/MediumLLWeb-Regular.woff2') format('woff2');
+    font-display: swap;
+  }
+  :global(*) { box-sizing: border-box; }
+  body {
+    --ink: #173532;
+    --muted: #50665c;
+    --line: #cbd1c5;
+    --display: Optima, 'Songti SC', STSong, Georgia, serif;
+    margin: 0;
+    background: #f0eee8;
+    color: var(--ink);
+    font: 1rem/1.55 'Medium LL', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  .masthead, main, footer { width: min(70rem, calc(100% - 3rem)); margin-inline: auto; }
+  .masthead, footer, nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .masthead { min-height: 5rem; border-bottom: 1px solid var(--line); }
+  .masthead img { display: block; max-width: 100%; height: auto; }
+  .masthead nav { flex-shrink: 0; white-space: nowrap; }
+  .masthead nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  nav { gap: 1.25rem; font-size: .875rem; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: .24em; }
+  a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .download, .free > a { padding: .57rem 1rem; border-radius: 2rem; white-space: nowrap; }
+  .download { background: var(--ink); color: #fff; }
+  main { padding-block: clamp(2.5rem, 5vw, 4.5rem) 2.75rem; }
+  h1, h2, .price strong { font-family: var(--display); font-weight: 400; letter-spacing: -.035em; }
+  h1, h2, p, dl, dd, ul { margin: 0; }
+  h1 { font-size: clamp(2.5rem, 5.3vw, 4.25rem); line-height: 1.12; }
+  .intro { margin-top: 1rem; max-width: 43rem; color: var(--muted); text-wrap: pretty; }
+  .free {
+    display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: .5rem 1.25rem;
+    margin-block: clamp(1.75rem, 3.5vw, 2.75rem) 1rem;
+    padding: 1.1rem clamp(1rem, 2.5vw, 2rem); border-block: 1px solid var(--line);
+  }
+  .free h2 { font-size: 1.4rem; }
+  .free p, .free > a, .use, dl, ul, .choose { font-size: .9rem; }
+  .free p, .use, dt { color: var(--muted); }
+  .free > a { border: 1px solid #a8b6ab; }
+  .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .875rem; }
+  .plan { display: flex; flex-direction: column; padding: clamp(1.25rem, 2.5vw, 2rem); background: #faf9f5; border: 1px solid #d7dbd0; border-radius: 1.15rem; }
+  .featured { background: #e7ece2; border-color: #b6c4b8; }
+  .plan h2 { font-size: 1.8rem; line-height: 1.25; }
+  .use { margin-block: .4rem 1.4rem; }
+  .price { display: flex; align-items: baseline; gap: .15em; margin-top: auto; font-variant-numeric: tabular-nums; }
+  .price strong { font-size: clamp(2.8rem, 4vw, 3.75rem); line-height: 1; }
+  .price > span { font-size: 1.2rem; }
+  .price small { margin-left: .25em; font-size: .84rem; color: var(--muted); }
+  dl { display: grid; gap: .45rem; border-top: 1px solid var(--line); margin-top: 1.3rem; padding-top: 1rem; }
+  dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: .55rem; }
+  dd { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  ul { list-style: none; padding: 0; margin-block: 1rem 1.35rem; }
+  li { display: flex; align-items: baseline; gap: .55rem; }
+  li + li { margin-top: .3rem; }
+  li::before { content: ''; flex: 0 0 .6em; height: .34em; border: solid var(--muted); border-width: 0 0 1.5px 1.5px; transform: translateY(-.17em) rotate(-45deg); }
+  .choose { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .75rem 1rem; border: 1px solid #a8b6ab; border-radius: .65rem; }
+  .featured .choose { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .expiry { font-size: .8rem; color: var(--muted); margin-top: 1.1rem; }
+  footer { padding-block: 1.4rem 2rem; border-top: 1px solid var(--line); font-size: .84rem; }
+  footer nav { font-size: inherit; }
+  @media (max-width: 46rem) {
+    .masthead, main, footer { width: calc(100% - 2.5rem); }
+    .masthead { min-height: 4.25rem; gap: .5rem; }
+    .masthead img { width: 7.25rem; }
+    .masthead nav { gap: .75rem; }
+    .download { padding-inline: .75rem; }
+    .free { grid-template-columns: minmax(0,1fr) auto; padding-inline: 0; }
+    .free p { grid-column: 1 / -1; grid-row: 2; }
+    .free > a { grid-column: 2; grid-row: 1; }
+    .plans { grid-template-columns: 1fr; }
+    .plan { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 .75rem; }
+    .plan h2, .price { grid-row: 1; align-self: center; }
+    .price { grid-column: 2; }
+    .price strong { font-size: 2.45rem; }
+    .use, dl, ul, .choose { grid-column: 1 / -1; }
+    .use { margin-block: .5rem 0; }
+    dl { margin-top: .85rem; }
+    footer { flex-wrap: wrap; }
+  }
+</style>

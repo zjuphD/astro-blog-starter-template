@@ -10,17 +10,22 @@ const text=(zh,en)=>english?en:zh;
 const destinations={
   download:'/download',
   login:portalOrigin+'/sign-in?redirect=/me',
-  signup:portalOrigin+'/sign-up?redirect=/me',
-  subscribe:portalOrigin+'/subscriptions',
+  pricing:english?'/pricing?lang=en':'/pricing',
   github:'https://github.com/zjuphD/BioSeeki',
   x:'https://x.com/lichenQAQ',
   xiaohongshu:'https://xhslink.cn/o/1FHuh0e2oVK',
 };
-const plans=[
-  {name:'Plus',price:'69',credits:'2,000',monthlyImages:25,use:text('日常问答与轻量检索','Everyday questions and quick searches')},
-  {name:'Pro',price:'149',credits:'5,000',monthlyImages:50,use:text('常规科研分析与长文写作','Research analysis and long-form writing')},
-  {name:'Heavy',price:'299',credits:'12,000',monthlyImages:100,use:text('高强度长任务与深度推理','Long-running tasks and in-depth reasoning')},
-];
+// Old bookmarks and shared links used a fragment, which never reaches the server.
+function followPricingBookmark(){
+  if(location.hash!=='#pricing')return;
+  const url=new URL(location.href);
+  url.pathname='/pricing';
+  url.hash='';
+  if(english)url.searchParams.set('lang','en');else url.searchParams.delete('lang');
+  location.replace(url);
+}
+followPricingBookmark();
+addEventListener('hashchange',followPricingBookmark);
 let leftHero=false;
 function refreshHeroReturn(){
   if(scrollY>100)leftHero=true;
@@ -59,7 +64,7 @@ function brand(){
     const list=header.querySelector('.nav-list');
     if(list){
       const prototype=list.firstElementChild;
-      const items=[[text('产品','Product'),'#product'],[text('科研场景','Research workflows'),'#research'],[text('定价','Pricing'),'#pricing']].map(([text,href])=>{
+      const items=[[text('产品','Product'),'#product'],[text('科研场景','Research workflows'),'#research'],[text('定价与订阅','Pricing'),destinations.pricing]].map(([text,href])=>{
         const li=prototype.cloneNode(true),link=li.querySelector('a');
         link.textContent=text;link.href=href;link.className='nav-link';
         delete link.dataset.localDestination;link.removeAttribute('target');return li;
@@ -112,39 +117,6 @@ function brand(){
   }
   const faq=document.querySelector('.o-faq');
   if(faq)faq.id='faq';
-  if(faq&&!document.querySelector('#pricing')){
-    const section=document.createElement('section');section.className='bio-pricing';section.id='pricing';section.setAttribute('aria-labelledby','bio-pricing-title');
-    const month=text('月','month');
-    section.innerHTML=`
-      <div class="bio-pricing-intro"><div>
-        <p class="bio-eyebrow">${text('订阅价格','Plans and pricing')}</p>
-        <h2 id="bio-pricing-title">${text('从一个问题开始。','Start with a question.')}<br>${text('让研究，接着向前。','Keep your research moving.')}</h2>
-      </div><p>${text('用同一账号登录，手机端和电脑端共用积分。','Your phone and computer share one credit balance when you use the same account.')}<br>${text('按月订阅，以人民币结算。','Plans are billed monthly in Chinese yuan.')}</p></div>
-      <div class="bio-plan-grid">${plans.map((p,i)=>`
-        <article class="bio-plan ${i===1?'bio-plan--recommended':''}">
-          <div class="bio-plan-head"><h3>${p.name}</h3>${i===1?`<span>${text('日常科研','Everyday research')}</span>`:''}</div>
-          <p class="bio-plan-use">${p.use}</p>
-          <p class="bio-plan-price"><span>¥</span><strong>${p.price}</strong><span> / ${month}</span></p>
-          <dl class="bio-plan-allowances">
-            <div><dt>${text('每月积分','Monthly credits')}</dt><dd class="bio-plan-credits"><strong>${p.credits}</strong></dd></div>
-            <div><dt>${text('每月科研生图','Monthly image generations')}</dt><dd><strong>${p.monthlyImages}</strong>${text(' 次','')}</dd></div>
-          </dl>
-          <ul class="bio-plan-features">
-            <li>${text('支持深度能力模型','Access to advanced reasoning models')}</li>
-            <li>${text('支持联网搜索','Web search')}</li>
-          </ul>
-          <a href="${destinations.subscribe}" data-local-destination="${destinations.subscribe}" class="bio-plan-action">${text('选择','Choose')} ${p.name}<span aria-hidden="true">↗</span></a>
-        </article>`).join('')}</div>
-      <div class="bio-pricing-foot">
-        <p class="bio-free-plan"><strong>${text('免费版','Free plan')}</strong>
-          <span>${text('注册赠送 500 积分，每月含 5 次科研生图。','Get 500 credits when you sign up and 5 image generations each month.')}</span>
-          <a href="${destinations.signup}" data-local-destination="${destinations.signup}">${text('免费注册','Sign up')} <span aria-hidden="true">↗</span></a></p>
-        <p>${text('套餐积分到期失效，具体权益以订阅页为准。','Unused plan credits expire at the end of the billing period. See the subscription page for details.')}</p></div>`;
-    faq.before(section);
-    if(location.hash==='#pricing'){
-      requestAnimationFrame(()=>section.scrollIntoView({behavior:'instant',block:'start'}));
-    }
-  }
   const footer=document.querySelector('footer');if(footer)footer.id='download';
   if(footer&&!footer.dataset.bioFooter){
     footer.dataset.bioFooter='true';
@@ -154,7 +126,7 @@ function brand(){
     if(nav)nav.replaceChildren(
       anchor(text('下载 BioSeeki','Download BioSeeki'),destinations.download),
       anchor(text('更新日志','Changelog (Chinese)'),'/changelog'),
-      anchor(text('定价','Pricing'),'#pricing'),
+      anchor(text('定价与订阅','Pricing'),destinations.pricing),
       anchor(text('隐私政策','Privacy policy'),text('/privacy','/privacy#english')),
       anchor(text('服务条款','Terms of service'),text('/terms','/terms#english')),
     );
@@ -195,7 +167,7 @@ document.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   const anchor=event.target.closest?.('a');if(!anchor)return;
   const url=new URL(anchor.href,location.href);
-  if(url.origin!==location.origin||!['/download','/en','/privacy','/terms'].includes(url.pathname))return;
+  if(url.origin!==location.origin||!['/download','/en','/pricing','/privacy','/terms'].includes(url.pathname))return;
   event.preventDefault();event.stopImmediatePropagation();
   if(anchor.target==='_blank')window.open(url.href,'_blank','noopener');else location.assign(url.href);
 },true);

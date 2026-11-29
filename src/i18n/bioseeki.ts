@@ -29,6 +29,12 @@ const SIGN_IN = "https://api.bioseeki.com/sign-in?redirect=/me";
 const MAIL = "support@bioseeki.com";
 const SIGN_PLANS = "https://api.bioseeki.com/subscriptions";
 
+const tiers = {
+  Plus: { name: "Plus", price: "69", credits: "2,000", monthlyImages: 25 },
+  Pro: { name: "Pro", price: "149", credits: "5,000", monthlyImages: 50 },
+  Heavy: { name: "Heavy", price: "299", credits: "12,000", monthlyImages: 100 },
+};
+
 const zh = {
   htmlLang: "zh-CN",
   ogLocale: "zh_CN",
@@ -161,9 +167,9 @@ const zh = {
     lede: "月付订阅，人民币结算。每份套餐包含固定 credits，套餐额度到期失效；注册即送 500 credits。",
     per: "/ 月",
     plans: [
-      { name: "Plus", price: "69", credits: "2,000", sub: "日常问答与轻量检索", tag: "" },
-      { name: "Pro", price: "149", credits: "5,000", sub: "常规科研分析与长文写作", tag: "多数人选择" },
-      { name: "Heavy", price: "299", credits: "12,000", sub: "高强度长任务与深度推理", tag: "" },
+      { ...tiers.Plus, sub: "日常问答与轻量检索", tag: "" },
+      { ...tiers.Pro, sub: "常规科研分析与长文写作", tag: "多数人选择" },
+      { ...tiers.Heavy, sub: "高强度长任务与深度推理", tag: "" },
     ],
     cta: "立即订阅 ↗",
   },
@@ -350,9 +356,9 @@ const en: Copy = {
     lede: "Monthly subscriptions, billed in CNY. Each plan includes a fixed credit allowance that expires with the plan. New accounts get 500 credits.",
     per: "/ month",
     plans: [
-      { name: "Plus", price: "69", credits: "2,000", sub: "Everyday Q&A and light literature search", tag: "" },
-      { name: "Pro", price: "149", credits: "5,000", sub: "Regular analysis and long-form writing", tag: "Most popular" },
-      { name: "Heavy", price: "299", credits: "12,000", sub: "Heavy long-running tasks and deep reasoning", tag: "" },
+      { ...tiers.Plus, sub: "Everyday questions and quick searches", tag: "" },
+      { ...tiers.Pro, sub: "Research analysis and long-form writing", tag: "Most popular" },
+      { ...tiers.Heavy, sub: "Long-running tasks and in-depth reasoning", tag: "" },
     ],
     cta: "Subscribe ↗",
   },
