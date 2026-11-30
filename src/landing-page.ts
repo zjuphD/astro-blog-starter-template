@@ -53,6 +53,7 @@ function renderHomepage(language: HomeLanguage) {
     <h1>${label('把时间，')}${en ? ' ' : ''}${label('留给发现。')}</h1>
     <p>${label(chineseDescription)}</p>
     <a href="${en ? '/download?lang=en' : '/download'}">${label('下载 BioSeeki')}</a>
+    <a href="${label('/guides/custom-models')}">${label('模型接入教程')}</a>
     <a href="${label('/pricing')}">${label('定价与订阅')}</a>
     <a href="${en ? '/' : '/en'}" hreflang="${en ? 'zh-CN' : 'en'}" lang="${en ? 'zh-CN' : 'en'}">${en ? '中文' : 'EN'}</a>
   </main></noscript>`;

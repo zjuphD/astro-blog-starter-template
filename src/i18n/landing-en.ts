@@ -72,6 +72,8 @@ export const englishCopy: Record<string, string> = {
   '产品': 'Product',
   '科研能力': 'Research tools',
   '科研场景': 'Research workflows',
+  '模型接入教程': 'Model setup',
+  '/guides/custom-models': '/guides/custom-models?lang=en',
   '定价与订阅': 'Pricing',
   '/pricing': '/pricing?lang=en',
   '证据与来源': 'Evidence and sources',

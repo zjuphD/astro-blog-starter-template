@@ -10,6 +10,7 @@ const text=(zh,en)=>english?en:zh;
 const destinations={
   download:'/download',
   login:portalOrigin+'/sign-in?redirect=/me',
+  modelGuide:english?'/guides/custom-models?lang=en':'/guides/custom-models',
   pricing:english?'/pricing?lang=en':'/pricing',
   github:'https://github.com/zjuphD/BioSeeki',
   x:'https://x.com/lichenQAQ',
@@ -64,9 +65,14 @@ function brand(){
     const list=header.querySelector('.nav-list');
     if(list){
       const prototype=list.firstElementChild;
-      const items=[[text('产品','Product'),'#product'],[text('科研场景','Research workflows'),'#research'],[text('定价与订阅','Pricing'),destinations.pricing]].map(([text,href])=>{
+      const items=[
+        [text('产品','Product'),'#product'],
+        [text('科研场景','Research workflows'),'#research'],
+        [text('模型接入教程','Model setup'),destinations.modelGuide],
+        [text('定价与订阅','Pricing'),destinations.pricing],
+      ].map(([label,href])=>{
         const li=prototype.cloneNode(true),link=li.querySelector('a');
-        link.textContent=text;link.href=href;link.className='nav-link';
+        link.textContent=label;link.href=href;link.className='nav-link';
         delete link.dataset.localDestination;link.removeAttribute('target');return li;
       });
       list.replaceChildren(...items);
@@ -167,7 +173,7 @@ document.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   const anchor=event.target.closest?.('a');if(!anchor)return;
   const url=new URL(anchor.href,location.href);
-  if(url.origin!==location.origin||!['/download','/en','/pricing','/privacy','/terms'].includes(url.pathname))return;
+  if(url.origin!==location.origin||!['/download','/en','/guides/custom-models','/pricing','/privacy','/terms'].includes(url.pathname))return;
   event.preventDefault();event.stopImmediatePropagation();
   if(anchor.target==='_blank')window.open(url.href,'_blank','noopener');else location.assign(url.href);
 },true);

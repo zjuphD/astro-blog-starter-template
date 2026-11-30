@@ -1,0 +1,264 @@
+---
+export const prerender = false;
+
+const host = Astro.url.hostname.toLowerCase();
+if (['aiseeki.com', 'www.aiseeki.com'].includes(host)) return Astro.redirect('/');
+const en = Astro.url.searchParams.get('lang') === 'en';
+const lang = en ? 'en' : 'zh-CN';
+const home = en ? '/en' : '/';
+const guidePath = '/guides/custom-models';
+const zhUrl = 'https://bioseeki.com' + guidePath;
+const enUrl = zhUrl + '?lang=en';
+const assets = '/bioseeki/guides/custom-models';
+const pdf = assets + '/bioseeki-custom-models-zh.pdf';
+const deepseekDocs = en ? 'https://api-docs.deepseek.com/' : 'https://api-docs.deepseek.com/zh-cn/';
+Astro.response.headers.set('Content-Language', lang);
+
+const t = en ? {
+  name: 'Model setup guide', title: 'Connect your own API and models',
+  home: 'Home', download: 'Download', scope: 'BioSeeki desktop',
+  intro: 'Use an API key from your model provider, or connect a gateway or local model. Your key stays on this computer. Chats with your own model use no BioSeeki credits. Your provider bills any cloud API usage.',
+  contents: 'On this page', pdf: 'Download PDF', pdfDetails: 'Chinese · 2 pages', fullSize: 'Open full-size screenshot',
+  headings: ['Open model settings', 'Use a listed provider', 'Connect a custom API', 'Select and test your model', 'Troubleshooting'],
+  start: 'Create an API key in your provider’s developer console. Sign in to BioSeeki desktop, click your profile at the bottom left, then open',
+  path: 'Settings → Custom models → Add model provider',
+  shortcut: 'You can also click the model name next to the chat input and choose “Configure custom models” at the bottom of the list.',
+  settingsAlt: 'Custom models in the Settings sidebar and the Add model provider button.',
+  catalog: 'If your provider appears in the list, choose “Third-party model provider”. Select the platform that issued your key. The screenshot shows openai.',
+  save: 'Paste your key into “API key” and click “Apply”.',
+  catalogAlt: 'The Third-party model provider form with openai selected, the API key field, and Apply.',
+  catalogNext: 'Continue to model selection',
+  custom: 'For a gateway, a self-hosted endpoint or a provider outside the list, select “Custom model API”. If the model runs on your computer, start its API service first.',
+  example: 'DeepSeek example', docs: 'DeepSeek API documentation',
+  fields: ['Provider ID', 'Display name', 'Base URL', 'API protocol', 'API key', 'Model ID'],
+  providerNote: 'Choose a unique ID starting with a lowercase letter.', displayName: 'My DeepSeek', displayNote: 'Optional. This name appears in the model menu.',
+  key: 'Use your key from the', keyLink: 'DeepSeek API console', keyEnd: '.', modelNote: 'Add this under “Models”.',
+  baseNote: 'For another service, copy the base URL and protocol from its documentation. Keep any required /v1 prefix. BioSeeki adds the request path, such as /chat/completions. OpenAI Responses and Anthropic Messages are also available.',
+  discover: 'Under “Models”, click “Fetch available models”, select the models you want, then click “Add selected”. If the service returns no list, click “Add model” and enter the exact model ID.',
+  create: 'Click “Create provider” after adding at least one model.',
+  modelAlt: 'The Models section with deepseek-flash entered as the model ID.',
+  select: 'Close Settings and click the model name next to the chat input. In the group for your custom provider, choose your model. In the DeepSeek example, select',
+  selection: 'Custom · My DeepSeek → deepseek-flash',
+  test: 'Send a short message, such as “Please reply with just Connected.” A reply confirms the chat connection.',
+  selectAlt: 'The model picker showing deepseek-flash under Custom · My DeepSeek.',
+  problems: [
+    ['401 / 403', 'Check that the key is active and that it has access to this model.'],
+    ['404 / Model not found', 'Check the base URL, protocol and model ID, including capitalization.'],
+    ['429 / Rate limited', 'Check your API quota and request limits in the provider’s console.'],
+  ],
+  back: 'Back to home', pricing: 'Plans and pricing',
+} : {
+  name: '模型接入教程', title: '接入自己的 API 和模型',
+  home: '首页', download: '下载', scope: 'BioSeeki 桌面版',
+  intro: '在桌面版使用自己的 API 密钥，或接入单位网关、本地模型。密钥保存在这台电脑上。自定义模型聊天不扣 BioSeeki 积分，云端 API 费用由供应商结算。',
+  contents: '本页目录', pdf: '下载图文 PDF', pdfDetails: '中文 · 2 页', fullSize: '查看原图',
+  headings: ['打开模型设置', '使用目录里的提供商', '接入自定义 API', '选中模型并试发', '常见报错'],
+  start: '先在模型提供商的开放平台创建 API 密钥。登录 BioSeeki 桌面版，点左下角头像，依次打开',
+  path: '设置 → 自定义模型 → 添加模型提供商',
+  shortcut: '也可以点聊天输入框旁的模型名，在列表底部选「配置自定义模型」。',
+  settingsAlt: '设置左侧的「自定义模型」和右侧的「添加模型提供商」按钮。',
+  catalog: '如果列表里有你的平台，选「第三方模型提供商」，再选发给你密钥的平台。下图以 openai 为例。',
+  save: '将密钥粘贴到「API 密钥」框，点右下角「保存」。',
+  catalogAlt: '第三方模型提供商表单中已选 openai，下方是 API 密钥输入框和保存按钮。',
+  catalogNext: '接下来，回到聊天框选择模型',
+  custom: '使用第三方网关、单位接口、本地模型，或列表里没有你的提供商时，选「自定义模型 API」。使用本地模型前，先在电脑上启动兼容的 API 服务。',
+  example: 'DeepSeek 填写示例', docs: 'DeepSeek 官方接入文档',
+  fields: ['Provider ID', '显示名称', 'API 地址', 'API 协议', 'API 密钥', '模型 ID'],
+  providerNote: '自己取一个唯一标识，小写字母开头。', displayName: '我的 DeepSeek', displayNote: '选填，用来在模型菜单里辨认。',
+  key: '填写你在', keyLink: 'DeepSeek 开放平台', keyEnd: '创建的密钥。', modelNote: '在下方「模型目录」中添加。',
+  baseNote: '接其他服务时，按供应商文档填写 Base URL 和协议。保留文档要求的 /v1 等前缀，调用路径（如 /chat/completions）由客户端追加。协议也可以按文档选择 OpenAI Responses 或 Anthropic Messages。',
+  discover: '在「模型目录」点「获取可用模型」，勾选要用的模型，再点「添加所选」。如果接口没有返回列表，点「添加模型」，手动输入准确的模型 ID。',
+  create: '添加至少一个模型后，点「创建提供商」。',
+  modelAlt: '在模型目录中手动填入 deepseek-flash，可见获取可用模型和添加模型按钮。',
+  select: '关闭设置，点聊天输入框旁的模型名，在「自定义 · 你的提供商」分组里选中模型。按上面的 DeepSeek 示例，选择',
+  selection: '自定义 · 我的 DeepSeek → deepseek-flash',
+  test: '发一句「请只回复『已连接』」。收到回复，就可以用这个模型聊天了。',
+  selectAlt: '模型菜单中，「自定义 · 我的 DeepSeek」分组下显示 deepseek-flash。',
+  problems: [
+    ['401 / 403', '核对密钥是否有效，以及这把密钥是否有权使用所选模型。'],
+    ['404 / 找不到模型', '核对 API 地址、协议和模型 ID，注意大小写。'],
+    ['429 / 请求受限', '前往提供商控制台，检查可用额度和请求频率限制。'],
+  ],
+  back: '返回首页', pricing: '定价与订阅',
+};
+const sections = ['start', 'catalog', 'custom-api', 'test', 'troubleshooting'].map((id, i) => ({ id, title: t.headings[i] }));
+const image = (name: string) => assets + '/' + name + (en ? '-en.webp' : '-zh.webp');
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.name} · BioSeeki</title>
+    <meta name="description" content={t.intro} />
+    <meta name="theme-color" content="#f0eee8" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={t.title + ' · BioSeeki'} />
+    <meta property="og:description" content={t.intro} />
+    <meta property="og:url" content={en ? enUrl : zhUrl} />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="canonical" href={en ? enUrl : zhUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={zhUrl} />
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a class="brand" href={home} aria-label={'BioSeeki · ' + t.home}><img src="/product-assets/bioseeki-logo.svg" width="146" height="35" alt="BioSeeki" /></a>
+      <nav aria-label={en ? 'Navigation' : '导航'}>
+        <a href={en ? guidePath : guidePath + '?lang=en'} lang={en ? 'zh-CN' : 'en'} hreflang={en ? 'zh-CN' : 'en'}>{en ? '中文' : 'EN'}</a>
+        <a class="download" href={en ? '/download?lang=en' : '/download'}>{t.download} BioSeeki</a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <p class="crumb"><a href={home}>{t.home}</a><span aria-hidden="true">/</span>{t.scope}</p>
+          <h1>{t.title}</h1>
+          <p class="summary">{t.intro}</p>
+        </div>
+        <a class="pdf" href={pdf} download="BioSeeki-自定义模型接入教程.pdf">
+          <span aria-hidden="true" class="down-arrow">↓</span><span>{t.pdf}<small>{t.pdfDetails}</small></span>
+        </a>
+      </div>
+      <div class="reading">
+        <nav class="contents" aria-label={t.contents}>
+          <h2>{t.contents}</h2>
+          <ul>{sections.map(s => <li><a href={'#' + s.id}>{s.title}</a></li>)}</ul>
+        </nav>
+        <article aria-label={t.name}>
+          <section id="start" aria-labelledby="start-title">
+            <h2 id="start-title">{t.headings[0]}</h2>
+            <p>{t.start}{en ? ' ' : '「'}<strong>{t.path}</strong>{en ? '.' : '」。'}</p>
+            <p>{t.shortcut}</p>
+            <a class="shot" href={image('settings')} title={t.fullSize}>
+              <img src={image('settings')} width="1874" height={en ? 358 : 312} alt={t.settingsAlt} />
+            </a>
+          </section>
+          <section id="catalog" aria-labelledby="catalog-title">
+            <h2 id="catalog-title">{t.headings[1]}</h2>
+            <p>{t.catalog} {t.save}</p>
+            <a class="shot" href={image('catalog')} title={t.fullSize}>
+              <img src={image('catalog')} width="1456" height="674" loading="lazy" alt={t.catalogAlt} />
+            </a>
+            <p><a href="#test">{t.catalogNext} <span aria-hidden="true">↓</span></a></p>
+          </section>
+          <section id="custom-api" aria-labelledby="custom-title">
+            <h2 id="custom-title">{t.headings[2]}</h2>
+            <p>{t.custom}</p>
+            <div class="example-heading"><h3>{t.example}</h3><a href={deepseekDocs}>{t.docs} <span aria-hidden="true">↗</span></a></div>
+            <dl class="fields">
+              <div><dt>{t.fields[0]}</dt><dd><code>my-deepseek</code><small>{t.providerNote}</small></dd></div>
+              <div><dt>{t.fields[1]}</dt><dd>{t.displayName}<small>{t.displayNote}</small></dd></div>
+              <div><dt>{t.fields[2]}</dt><dd><code>https://api.deepseek.com</code></dd></div>
+              <div><dt>{t.fields[3]}</dt><dd><code>OpenAI Chat Completions</code></dd></div>
+              <div><dt>{t.fields[4]}</dt><dd>{t.key}{en ? ' ' : ''}<a href="https://platform.deepseek.com/api_keys">{t.keyLink}</a>{t.keyEnd}</dd></div>
+              <div><dt>{t.fields[5]}</dt><dd><code>deepseek-flash</code><small>{t.modelNote}</small></dd></div>
+            </dl>
+            <p class="protocol-note">{t.baseNote}</p>
+            <p>{t.discover}</p>
+            <a class="shot" href={image('models')} title={t.fullSize}>
+              <img src={image('models')} width="1376" height="270" loading="lazy" alt={t.modelAlt} />
+            </a>
+            <p><strong>{t.create}</strong></p>
+          </section>
+          <section id="test" aria-labelledby="test-title">
+            <h2 id="test-title">{t.headings[3]}</h2>
+            <div class="selection">
+              <div><p>{t.select}{en ? ' ' : '「'}<strong>{t.selection}</strong>{en ? '.' : '」。'}</p><p>{t.test}</p></div>
+              <a class="shot" href={image('picker')} title={t.fullSize}>
+                <img src={image('picker')} width="500" height="224" loading="lazy" alt={t.selectAlt} />
+              </a>
+            </div>
+          </section>
+          <section id="troubleshooting" aria-labelledby="errors-title">
+            <h2 id="errors-title">{t.headings[4]}</h2>
+            <dl class="errors">{t.problems.map(([code, message]) => <div><dt>{code}</dt><dd>{message}</dd></div>)}</dl>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap"><a href={home}>← {t.back}</a><a href={en ? '/pricing?lang=en' : '/pricing'}>{t.pricing}</a></footer>
+  </body>
+</html>
+
+<style>
+  @font-face { font-family:'Medium LL'; src:url('/bioseeki-release/fonts/MediumLLWeb-Regular.woff2') format('woff2'); font-display:swap; }
+  :global(*) { box-sizing:border-box; }
+  :global(html) { scroll-padding-top:1.4rem; }
+  body {
+    --ink:#203630; --muted:#4e6259; --line:#cbd2c7; --accent:#345f51;
+    margin:0; color:var(--ink); background:#f6f5f0;
+    font:1rem/1.7 'Medium LL','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { width:min(67rem,calc(100% - 3rem)); margin-inline:auto; }
+  a { color:var(--accent); text-underline-offset:.22em; }
+  a:hover { color:var(--ink); }
+  a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .masthead, .masthead nav, footer { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .masthead { min-height:4.8rem; border-bottom:1px solid var(--line); }
+  .brand img { display:block; height:auto; max-width:100%; }
+  .masthead nav { gap:1.25rem; }
+  .masthead a, footer a, .crumb a { color:inherit; text-decoration:none; }
+  .masthead a:hover, footer a:hover, .crumb a:hover { text-decoration:underline; }
+  .masthead nav a { display:inline-flex; align-items:center; min-height:2.75rem; font-size:.9rem; white-space:nowrap; }
+  .masthead .download { padding:.45rem 1.05rem; border-radius:2rem; background:var(--ink); color:white; }
+  .intro { display:flex; justify-content:space-between; align-items:flex-end; gap:2rem; padding-block:clamp(2rem,5vw,4rem) 2rem; border-bottom:1px solid var(--line); }
+  .crumb, .summary, .contents { color:var(--muted); }
+  .crumb { display:flex; align-items:baseline; gap:.7rem; font-size:.85rem; }
+  p,h1,h2,h3,ul,dl,dd { margin:0; }
+  h1,h2,h3 { line-height:1.25; text-wrap:balance; }
+  h1 { margin:.65rem 0 .85rem; font:500 clamp(2.25rem,5vw,3.8rem)/1.15 Optima,'Songti SC',Georgia,serif; letter-spacing:-.04em; }
+  .summary { max-width:43rem; }
+  .pdf { display:inline-flex; align-items:center; gap:.85rem; flex:none; text-decoration:none; color:var(--ink); font-weight:600; }
+  .pdf:hover span:last-child { text-decoration:underline; text-underline-offset:.22em; }
+  .down-arrow { display:grid; place-items:center; width:2.45rem; height:2.45rem; border:1px solid #9cafa3; border-radius:50%; font-size:1.25rem; }
+  .pdf small { display:block; font-size:.78rem; color:var(--muted); font-weight:400; }
+  .reading { display:grid; grid-template-columns:clamp(10rem,19%,14rem) minmax(0,1fr); gap:clamp(2rem,5vw,5rem); padding:2.4rem 0 3.2rem; }
+  .contents { align-self:start; position:sticky; top:1.5rem; }
+  .contents h2 { font-size:.84rem; font-weight:600; margin-bottom:.65rem; }
+  .contents ul { padding:0; list-style:none; border-left:1px solid var(--line); }
+  .contents a { display:block; padding:.4rem 0 .4rem .85rem; font-size:.94rem; color:var(--muted); text-decoration:none; }
+  .contents a:hover { color:var(--ink); text-decoration:underline; }
+  article { max-width:47.5rem; min-width:0; }
+  section + section { margin-top:2.25rem; padding-top:2.1rem; border-top:1px solid var(--line); }
+  section h2 { font-size:clamp(1.4rem,2.5vw,1.85rem); letter-spacing:-.025em; margin-bottom:.85rem; }
+  section p + p, section .shot + p { margin-top:.65rem; }
+  strong { font-weight:600; }
+  .shot { display:block; margin-top:1rem; width:fit-content; max-width:100%; border:1px solid var(--line); border-radius:.55rem; overflow:hidden; background:white; cursor:zoom-in; }
+  .shot img { display:block; width:100%; height:auto; }
+  .example-heading { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.4rem 1rem; margin:1.55rem 0 .55rem; }
+  .example-heading h3 { font-size:1.1rem; }
+  .example-heading a { font-size:.86rem; }
+  .fields, .errors { border-block:1px solid var(--line); }
+  .fields { padding-inline:.95rem; background:#fcfbf8; }
+  .fields > div, .errors > div { display:grid; grid-template-columns:minmax(6rem,24%) minmax(0,1fr); gap:1rem; padding:.55rem 0; }
+  dl > div + div { border-top:1px solid #dce1d8; }
+  dt { font-weight:600; }
+  dd { overflow-wrap:anywhere; }
+  .fields small { display:block; font-size:.85rem; color:var(--muted); }
+  code { font:.94em/1.5 ui-monospace,Menlo,Consolas,monospace; }
+  .protocol-note { margin:.65rem 0 1.2rem; font-size:.925rem; color:var(--muted); }
+  .selection { display:grid; grid-template-columns:minmax(0,1fr) minmax(10rem,30%); gap:1.4rem; align-items:start; }
+  .selection .shot { margin:0; }
+  footer { padding:1.2rem 0 1.65rem; border-top:1px solid var(--line); font-size:.9rem; }
+  @media(max-width:48rem) {
+    .wrap { width:calc(100% - 2.25rem); }
+    .masthead { min-height:4rem; }
+    .brand img { width:7.15rem; }
+    .masthead nav { gap:.75rem; }
+    .masthead .download { padding:.35rem .8rem; }
+    .intro { align-items:flex-start; flex-direction:column; gap:1.05rem; padding-block:1.7rem; }
+    .reading { display:block; padding-top:1.15rem; }
+    .contents { position:static; margin-bottom:1.6rem; padding-bottom:1rem; border-bottom:1px solid var(--line); }
+    .contents ul { display:flex; flex-wrap:wrap; gap:.15rem 1rem; border:0; }
+    .contents a { padding:.25rem 0; text-decoration:underline; }
+    .selection { grid-template-columns:1fr; gap:.8rem; }
+    .selection .shot { width:14.5rem; }
+  }
+  @media(max-width:32rem) {
+    .fields > div, .errors > div { grid-template-columns:1fr; gap:.15rem; }
+    .fields dt { font-size:.88rem; }
+  }
+</style>

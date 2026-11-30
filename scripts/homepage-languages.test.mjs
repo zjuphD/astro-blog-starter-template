@@ -23,14 +23,22 @@ test('both homepage URLs serve the same release layout with their own language a
     const values = JSON.parse(json);
     const root = values[values[0][1]];
     const cache = values[values[root.data][1]];
-    const page = values[values[cache['content:' + path]].page];
+    const content = values[cache['content:' + path]];
+    const page = values[content.page];
     assert.equal(values[root.path], path);
     assert.equal(values[page.href], path);
     assert.ok(values.includes(headline));
     const pricingPath = language === 'en' ? '/pricing?lang=en' : '/pricing';
     assert.ok(values.includes(pricingPath));
     assert.ok(!values.includes('#pricing'));
-    assert.ok(html.match(/<noscript><main[\s\S]*?<\/main><\/noscript>/)?.[0].includes(`href="${pricingPath}"`));
+    const guidePath = '/guides/custom-models' + (language === 'en' ? '?lang=en' : '');
+    const settings = values[values[content.shell].settings];
+    const guide = values[settings.navigation].map(index => values[index]).find(item => values[item._key] === 'custom-models-guide');
+    assert.equal(values[values[guide.link].href], guidePath);
+    assert.equal(values[values[values[guide.title][0]].value], language === 'en' ? 'Model setup' : '模型接入教程');
+    const fallback = html.match(/<noscript><main[\s\S]*?<\/main><\/noscript>/)[0];
+    assert.ok(fallback.includes(`href="${pricingPath}"`));
+    assert.ok(fallback.includes(`href="${guidePath}"`));
   }
   const alias = await worker.fetch('/?lang=en&ref=paper', { redirect: 'manual' });
   assert.equal(alias.status, 302);
@@ -46,6 +54,7 @@ test('both homepage URLs serve the same release layout with their own language a
       assert.match(html, new RegExp(`<h1[^>]*>${title}</h1>`));
       assert.ok(html.includes(`rel="canonical" href="https://bioseeki.com${path}"`));
       assert.ok(html.includes('href="https://api.bioseeki.com/sign-up?redirect=/me"'));
+      assert.ok(html.includes(`href="/guides/custom-models${lang === 'en' ? '?lang=en' : ''}"`));
       assert.ok(html.includes(lang === 'en' ? '500 credits when you sign up, plus 5' : '注册赠送 500 积分，每月可生成 5'));
       const cards = [...html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(match => match[0]);
       assert.equal(cards.length, 3);
@@ -58,6 +67,31 @@ test('both homepage URLs serve the same release layout with their own language a
         assert.match(cards[index], new RegExp(`<dd[^>]*>${images}(?: 次)?</dd>`));
         assert.ok(cards[index].includes('href="https://api.bioseeki.com/subscriptions"'));
       }
+    }
+  });
+
+  await t.test('the model setup guide serves localized instructions and screenshots with the original Chinese PDF', async () => {
+    const guide = '/guides/custom-models';
+    const assets = '/bioseeki/guides/custom-models/';
+    for (const [path, language, imageLanguage, title] of [
+      [guide, 'zh-CN', 'zh', '接入自己的 API 和模型'],
+      [guide + '?lang=en', 'en', 'en', 'Connect your own API and models'],
+    ]) {
+      const response = await worker.fetch(path);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('content-language'), language);
+      const html = await response.text();
+      assert.match(html, new RegExp(`<h1[^>]*>${title}</h1>`));
+      assert.ok(html.includes(`rel="canonical" href="https://bioseeki.com${path}"`));
+      assert.ok(html.includes(`href="${guide}${language === 'en' ? '' : '?lang=en'}" lang=`));
+      assert.ok(html.includes(`href="${assets}bioseeki-custom-models-zh.pdf" download=`));
+      for (const screenshot of ['settings', 'catalog', 'models', 'picker']) {
+        assert.ok(html.includes(`src="${assets}${screenshot}-${imageLanguage}.webp"`));
+      }
+      for (const id of ['start', 'catalog', 'custom-api', 'test', 'troubleshooting']) {
+        assert.ok(html.includes(`href="#${id}"`) && html.includes(`id="${id}"`));
+      }
+      assert.ok(html.includes('https://api.deepseek.com') && html.includes('deepseek-flash'));
     }
   });
 });
