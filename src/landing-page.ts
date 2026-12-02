@@ -52,7 +52,7 @@ function renderHomepage(language: HomeLanguage) {
     <img src="/product-assets/bioseeki-logo.svg" alt="BioSeeki" width="146" height="35">
     <h1>${label('把时间，')}${en ? ' ' : ''}${label('留给发现。')}</h1>
     <p>${label(chineseDescription)}</p>
-    <a href="${en ? '/download?lang=en' : '/download'}">${label('下载 BioSeeki')}</a>
+    <p><a href="${en ? '/download?lang=en' : '/download'}" aria-describedby="bio-home-platforms">${label('下载 BioSeeki')}</a><span id="bio-home-platforms">${label('支持 Windows 和 macOS')}</span></p>
     <a href="${label('/guides/custom-models')}">${label('模型接入教程')}</a>
     <a href="${label('/pricing')}">${label('定价与订阅')}</a>
     <a href="${en ? '/' : '/en'}" hreflang="${en ? 'zh-CN' : 'en'}" lang="${en ? 'zh-CN' : 'en'}">${en ? '中文' : 'EN'}</a>

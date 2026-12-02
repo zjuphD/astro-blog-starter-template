@@ -28,6 +28,13 @@ test('both homepage URLs serve the same release layout with their own language a
     assert.equal(values[root.path], path);
     assert.equal(values[page.href], path);
     assert.ok(values.includes(headline));
+    const english = language === 'en';
+    const downloadPath = english ? '/download?lang=en' : '/download';
+    const downloadLabel = english ? 'Download BioSeeki' : '下载 BioSeeki';
+    const hero = values[page.blocks].map(i => values[i]).find(block => values[block._type] === 'homeHero');
+    assert.equal(values[hero.buttonText], downloadLabel);
+    assert.equal(values[values[hero.link].href], downloadPath);
+    assert.doesNotMatch(html, /(?:当前|目前)提供 Mac Beta/);
     const pricingPath = language === 'en' ? '/pricing?lang=en' : '/pricing';
     assert.ok(values.includes(pricingPath));
     assert.ok(!values.includes('#pricing'));
@@ -37,6 +44,8 @@ test('both homepage URLs serve the same release layout with their own language a
     assert.equal(values[values[guide.link].href], guidePath);
     assert.equal(values[values[values[guide.title][0]].value], language === 'en' ? 'Model setup' : '模型接入教程');
     const fallback = html.match(/<noscript><main[\s\S]*?<\/main><\/noscript>/)[0];
+    assert.ok(fallback.includes(`href="${downloadPath}" aria-describedby="bio-home-platforms">${downloadLabel}</a>`));
+    assert.ok(fallback.includes(english ? 'For Windows and macOS' : '支持 Windows 和 macOS'));
     assert.ok(fallback.includes(`href="${pricingPath}"`));
     assert.ok(fallback.includes(`href="${guidePath}"`));
   }

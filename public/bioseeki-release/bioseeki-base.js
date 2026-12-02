@@ -1,6 +1,6 @@
 /* BioSeeki landing-page navigation and presentation. */
 let refreshDownloadLinks = () => {};
-import('/download-platform.js?v=20261024').then(module => { refreshDownloadLinks = () => module.refreshHomeDownloadLinks(document, navigator); refreshDownloadLinks(); }).catch(() => {});
+import('/download-platform.js?v=20261202').then(module => { refreshDownloadLinks = () => module.refreshHomeDownloadLinks(document); refreshDownloadLinks(); }).catch(() => {});
 const portalOrigin='https://api.bioseeki.com';
 const pageLanguage=document.documentElement.lang;
 const english=pageLanguage==='en';
@@ -8,7 +8,7 @@ const homePath=english?'/en':'/';
 const pageTitle=document.title;
 const text=(zh,en)=>english?en:zh;
 const destinations={
-  download:'/download',
+  download:english?'/download?lang=en':'/download',
   login:portalOrigin+'/sign-in?redirect=/me',
   modelGuide:english?'/guides/custom-models?lang=en':'/guides/custom-models',
   pricing:english?'/pricing?lang=en':'/pricing',
@@ -85,6 +85,14 @@ function brand(){
   const hero=document.querySelector('.o-home-hero');
   if(hero){
     hero.id='product';
+    const download=hero.querySelector('a.button[href^="/download"]');
+    if(download && !hero.querySelector('#bio-home-platforms')){
+      const platforms=document.createElement('p');
+      platforms.id='bio-home-platforms';
+      platforms.textContent=text('支持 Windows 和 macOS','For Windows and macOS');
+      download.setAttribute('aria-describedby',platforms.id);
+      download.after(platforms);
+    }
     if (!hero.querySelector(':scope > bio-home-field')) {
       const field = document.createElement('bio-home-field');
       field.setAttribute('aria-hidden', 'true');

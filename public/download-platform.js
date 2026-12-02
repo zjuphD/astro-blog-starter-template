@@ -14,17 +14,13 @@ export function downloadPageHref(platform, english = false) {
   return '/download' + (query.size ? '?' + query : '');
 }
 
-export function refreshHomeDownloadLinks(doc, nav) {
-  const platform = detectDesktopPlatform(nav);
+export function refreshHomeDownloadLinks(doc) {
   const english = doc.documentElement.lang.startsWith('en');
-  const targets = doc.querySelectorAll('a[data-bio-home-download], a[href="/download"]');
+  const label = english ? 'Download BioSeeki' : '下载 BioSeeki';
+  const href = downloadPageHref(null, english);
+  const targets = doc.querySelectorAll('a[data-bio-home-download], a[href="/download"], a[href="/download?lang=en"]');
   for (const link of targets) {
-    const primary = link.dataset.bioHomeDownload === 'primary' || Boolean(link.closest('.o-home-hero'));
-    if (!link.dataset.bioHomeDownload) link.dataset.bioHomeDownload = primary ? 'primary' : 'generic';
-    const label = primary && platform
-      ? (english ? `Download for ${platform === 'windows' ? 'Windows' : 'macOS'}` : `下载 ${platform === 'windows' ? 'Windows' : 'macOS'} 版`)
-      : (english ? 'Download BioSeeki' : '下载 BioSeeki');
-    const href = downloadPageHref(primary ? platform : null, english);
+    if (!link.dataset.bioHomeDownload) link.dataset.bioHomeDownload = link.closest('.o-home-hero') ? 'primary' : 'generic';
     if (link.getAttribute('href') !== href) link.setAttribute('href', href);
     // Preserve the arrow/icon and the landing page's existing button structure.
     const walker = doc.createTreeWalker(link, 4);
@@ -63,5 +59,5 @@ export function enhanceDownloadPage(doc, nav, location) {
 
 if (typeof document !== 'undefined') {
   enhanceDownloadPage(document, navigator, location);
-  refreshHomeDownloadLinks(document, navigator);
+  refreshHomeDownloadLinks(document);
 }

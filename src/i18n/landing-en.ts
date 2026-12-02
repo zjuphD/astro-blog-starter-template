@@ -67,7 +67,7 @@ export const englishCopy: Record<string, string> = {
   'GeneCode 能做什么？': 'What does GeneCode do?',
   '它提供分子克隆、引物和序列设计工具，可查看序列与载体图谱。具体方案需结合原始序列和实验条件核对。': 'GeneCode provides tools for molecular cloning, primer and sequence design, and vector maps. Check the design against the original sequence and your experimental conditions.',
   '如何开始使用？': 'How do I get started?',
-  '目前提供 Mac Beta。你可以注册账号，并通过官网获取安装包；安装与支持信息以官网当前说明为准。': 'Create an account and get the installer for your computer from the downloads page. The page lists the current versions, supported systems and installation steps.',
+  '在下载页选择 Windows 或 macOS，按页面说明安装，再打开 BioSeeki 登录或注册。': 'Choose Windows or macOS on the downloads page and follow the installation steps. Open BioSeeki to sign in or create an account.',
 
   '产品': 'Product',
   '科研能力': 'Research tools',
@@ -79,6 +79,8 @@ export const englishCopy: Record<string, string> = {
   '证据与来源': 'Evidence and sources',
   '知识库与记忆': 'Library and memory',
   '下载 BioSeeki': 'Download BioSeeki',
+  '支持 Windows 和 macOS': 'For Windows and macOS',
+  '/download': '/download?lang=en',
   '让研究，从这里继续。': 'Pick up where you left off.',
   'Windows 与 macOS · 选择适合你电脑的版本。': 'Choose a download for Windows or macOS.',
   '联系 BioSeeki': 'Contact BioSeeki',

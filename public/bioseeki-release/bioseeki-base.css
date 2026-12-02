@@ -34,6 +34,7 @@ html:root{--bio-body:'Medium LL','PingFang SC','Microsoft YaHei','Noto Sans CJK 
 .o-home-hero h1{font-size:clamp(4rem,8.5vw,8.5rem);line-height:1.12;width:max-content;max-width:100%;text-align:center}
 .bio-hero-copy{align-items:center;text-align:center}
 .bio-hero-copy .bio-hero-info{margin-inline:auto}
+#bio-home-platforms{margin:max(.6rem,7px) 0 0;color:#405e52;font-size:max(.875rem,14px);line-height:1.4}
 .bio-home-static{max-width:40rem;margin:10vh auto;padding:2rem;color:var(--bio-ink)}
 .bio-home-static h1{margin:2rem 0 1rem;font-size:clamp(2rem,6vw,4rem)}
 .bio-home-static p{margin-bottom:1.5rem;line-height:1.6}
