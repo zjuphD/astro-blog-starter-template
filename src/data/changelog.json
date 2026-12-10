@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.1.31",
+    "date": "2026-12-10",
+    "title": "模型分组与 Mac 工作台更新",
+    "items": [
+      {
+        "feature": "模型分组与订阅",
+        "description": "BioSeeki 模型按日常、进阶和深度分组。免费和到期账号可以看到带锁的进阶与深度模型，有效订阅后解锁。自带 API 可独立使用。",
+        "en": "BioSeeki models are now grouped into Everyday, Advanced, and Deep. Advanced and Deep models show a lock for free and expired accounts and are available with an active subscription. Custom API access is available independently."
+      },
+      {
+        "feature": "订阅到期后继续对话",
+        "description": "订阅到期后，可以在原会话里切换到日常模型继续对话。",
+        "en": "If your subscription expires, switch to an Everyday model to continue in the same conversation."
+      },
+      {
+        "feature": "桌面启动与小奇",
+        "description": "优化桌面启动流程，工作链中的小奇头像会随任务进度显示状态。",
+        "en": "Improved desktop startup and added a KiQi avatar that reflects task status in research progress."
+      }
+    ]
+  },
+  {
     "version": "0.1.30",
     "date": "2026-12-05",
     "title": "科研工作链与桌面工作台更新",
