@@ -1,12 +1,12 @@
 {
-  "version": "0.1.33",
+  "version": "0.1.34",
   "channel": "beta",
   "platform": "win32-x64",
-  "filename": "Bioseeki-Beta-Setup-0.1.33.exe",
-  "downloadUrl": "https://dl.bioseeki.com/desktop/beta/0.1.33/Bioseeki-Beta-Setup-0.1.33.exe",
-  "checksumUrl": "https://dl.bioseeki.com/desktop/beta/0.1.33/Bioseeki-Beta-Setup-0.1.33.exe.sha256",
-  "bytes": 613406105,
-  "sha256": "332e087ecfc1e70515e3e85d1ed6e14070828f2dfdb73228ca292e37876f0780",
+  "filename": "Bioseeki-Beta-Setup-0.1.34.exe",
+  "downloadUrl": "https://dl.bioseeki.com/desktop/beta/0.1.34/Bioseeki-Beta-Setup-0.1.34.exe",
+  "checksumUrl": "https://dl.bioseeki.com/desktop/beta/0.1.34/Bioseeki-Beta-Setup-0.1.34.exe.sha256",
+  "bytes": 613415569,
+  "sha256": "d1feb9e54e393bc16cbdaa9570bf3c14eabe4b202661047348fbcba585edd8dc",
   "signed": false,
   "releasedOn": "2026-12-11"
 }
