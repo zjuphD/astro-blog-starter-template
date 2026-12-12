@@ -1,13 +1,13 @@
 {
-  "version": "0.1.31",
+  "version": "0.1.32",
   "channel": "beta",
   "platform": "darwin-arm64",
-  "filename": "BioSeeki-Beta-0.1.31-arm64.dmg",
-  "downloadUrl": "https://dl.bioseeki.com/desktop/beta/0.1.31/BioSeeki-Beta-0.1.31-arm64.dmg",
-  "checksumUrl": "https://dl.bioseeki.com/desktop/beta/0.1.31/BioSeeki-Beta-0.1.31-arm64.dmg.sha256",
-  "bytes": 625210615,
-  "sha256": "abfae96deedbad04b1bd649598ed6b45721cfacd30ddb75f2ea3872cf7c1ac39",
+  "filename": "BioSeeki-Beta-0.1.32-arm64.dmg",
+  "downloadUrl": "https://dl.bioseeki.com/desktop/beta/0.1.32/BioSeeki-Beta-0.1.32-arm64.dmg",
+  "checksumUrl": "https://dl.bioseeki.com/desktop/beta/0.1.32/BioSeeki-Beta-0.1.32-arm64.dmg.sha256",
+  "bytes": 626132541,
+  "sha256": "0169f75868329922bc8eea35b5e14a24190f3316a2833a43386f19a157af8b15",
   "minimumMacOS": "14.0",
   "notarized": true,
-  "releasedOn": "2026-12-10"
+  "releasedOn": "2026-12-12"
 }

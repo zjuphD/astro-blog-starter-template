@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.1.32",
+    "date": "2026-12-12",
+    "title": "Mac：RNA-seq 科学自检与工作流复用",
+    "items": [
+      {
+        "feature": "RNA-seq 实验设计核对",
+        "description": "核对样本对齐、配对列、对照组和模型公式，确认后运行差异表达分析。",
+        "en": "Review sample alignment, pairing, the contrast and the model formula before running differential expression."
+      },
+      {
+        "feature": "科学自检回执",
+        "description": "查看设计检查、差异表达表与火山图的产物指纹。完全混杂的设计会在分析前拦截。",
+        "en": "Inspect design checks and the fingerprints for the differential expression table and volcano plot. Fully confounded designs are blocked before analysis."
+      },
+      {
+        "feature": "已验证工作流",
+        "description": "在课题内保存并复用已验证的分析工作流，并在右侧面板管理。",
+        "en": "Save validated workflows for reuse in the same project and manage them in a dedicated side panel."
+      }
+    ]
+  },
+  {
     "version": "0.1.31",
     "date": "2026-12-10",
     "title": "模型分组与 Mac 工作台更新",
